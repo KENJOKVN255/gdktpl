@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập GD KT&PL 12 - Cuối kỳ I</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải icon Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER CỐ ĐỊNH KHI LÀM BÀI -->
+    <header id="quiz-header" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Thông tin bài thi & Đồng hồ -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl font-bold text-lg border border-indigo-100" id="timer-container">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    <span id="timer-display">45:00</span>
+                </div>
+                <div class="hidden sm:block text-sm text-slate-600 font-medium">
+                    Đã làm: <span id="progress-count" class="text-indigo-600 font-bold">0</span>/32 câu
+                </div>
+            </div>
+
+            <!-- Các nút điều khiển -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="shuffleQuiz()" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-colors" title="Trộn thứ tự câu hỏi và đáp án A, B, C, D">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span>Xáo trộn</span>
+                </button>
+                <button onclick="resetOrderQuiz()" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors" title="Đưa đề về thứ tự gốc ban đầu">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Về gốc</span>
+                </button>
+                <button onclick="confirmSubmit()" class="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    <span>Nộp bài</span>
+                </button>
+            </div>
+        </div>
+        <!-- Thanh tiến độ -->
+        <div class="w-full h-1.5 bg-slate-100">
+            <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- 1. MÀN HÌNH BẮT ĐẦU -->
+        <section id="start-screen" class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden mt-4 sm:mt-10">
+            <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-violet-600 px-6 py-10 sm:py-14 text-center text-white relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+                <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium mb-4">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    Năm học 2026 - 2027
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                    Ôn tập GD KT&amp;PL 12 - Cuối kỳ I
+                </h1>
+                <p class="text-indigo-100 max-w-xl mx-auto text-sm sm:text-base">
+                    Hệ thống luyện đề trắc nghiệm trực tuyến bám sát đề cương ôn tập, chấm điểm tự động và hỗ trợ xem lại câu sai.
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-10">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="list-checks" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Phần I (6.0 điểm)</p>
+                            <p class="font-bold text-slate-800">24 câu Trắc nghiệm</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-square" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Phần II (4.0 điểm)</p>
+                            <p class="font-bold text-slate-800">8 câu Đúng / Sai</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="timer" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Thời gian làm bài</p>
+                            <p class="font-bold text-slate-800">45 phút</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quy tắc tính điểm -->
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-5 mb-8 text-sm text-slate-700 space-y-2">
+                    <h3 class="font-bold text-indigo-900 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-indigo-600"></i>
+                        Cơ cấu tính điểm (Thang 10)
+                    </h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600 ml-1">
+                        <li><strong>Phần I (24 câu):</strong> Mỗi câu trả lời đúng được <strong>0.25 điểm</strong> (Tối đa 6.0 điểm).</li>
+                        <li><strong>Phần II (8 câu Đúng/Sai):</strong> Mỗi câu tối đa <strong>0.5 điểm</strong> (Tối đa 4.0 điểm).
+                            <ul class="list-circle list-inside ml-5 mt-1 text-xs sm:text-sm space-y-0.5">
+                                <li>Câu có 4 ý (a, b, c, d): Đúng 1 ý = 0.05đ | 2 ý = 0.15đ | 3 ý = 0.25đ | 4 ý = 0.5đ.</li>
+                                <li>Riêng Câu 8 có 3 ý (a, b, c): Đúng 1 ý = 0.1đ | 2 ý = 0.25đ | 3 ý = 0.5đ.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="flex justify-center">
+                    <button onclick="startQuiz()" class="w-full sm:w-auto px-10 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg rounded-2xl shadow-lg shadow-indigo-200 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                        Bắt đầu làm bài
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MÀN HÌNH LÀM BÀI -->
+        <section id="quiz-screen" class="hidden space-y-8 pb-16">
+            <!-- Thông báo trạng thái xáo trộn -->
+            <div id="order-badge" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-4 h-4"></i>
+                <span>Đang hiển thị ở chế độ <strong>Đã xáo trộn câu hỏi &amp; đáp án</strong>.</span>
+            </div>
+
+            <!-- Phần I -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm">I</span>
+                        PHẦN I: TRẮC NGHIỆM 4 LỰA CHỌN (24 câu)
+                    </h2>
+                    <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-lg">0.25đ / câu</span>
+                </div>
+                <div id="part1-container" class="space-y-5"></div>
+            </div>
+
+            <!-- Phần II -->
+            <div class="pt-6 border-t border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm">II</span>
+                        PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI (8 câu)
+                    </h2>
+                    <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-lg">Tối đa 0.5đ / câu</span>
+                </div>
+                <div id="part2-container" class="space-y-6"></div>
+            </div>
+
+            <!-- Nút nộp bài cuối trang -->
+            <div class="pt-6 flex justify-center">
+                <button onclick="confirmSubmit()" class="w-full sm:w-auto px-12 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg rounded-2xl shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    Hoàn thành &amp; Nộp bài
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. MÀN HÌNH KẾT QUẢ -->
+        <section id="result-screen" class="hidden space-y-6 pb-16">
+            <!-- Bảng điểm tổng quan -->
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-6 sm:p-8 text-white text-center">
+                    <p class="text-indigo-100 text-sm font-medium uppercase tracking-wider mb-1">Kết quả bài làm</p>
+                    <div class="flex items-baseline justify-center gap-1.5 my-2">
+                        <span id="final-score" class="text-5xl sm:text-6xl font-extrabold">0.00</span>
+                        <span class="text-2xl text-indigo-200 font-semibold">/ 10</span>
+                    </div>
+                    <p id="score-message" class="text-indigo-100 font-medium text-sm sm:text-base"></p>
+                </div>
+
+                <div class="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 border-b border-slate-100">
+                    <div class="text-center p-3 bg-slate-50 rounded-2xl">
+                        <p class="text-xs text-slate-500 font-medium mb-1">Điểm Phần I</p>
+                        <p id="part1-score" class="text-lg font-bold text-indigo-600">0 / 6.0</p>
+                        <p id="part1-correct-count" class="text-xs text-slate-500 mt-0.5">0/24 câu đúng</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-50 rounded-2xl">
+                        <p class="text-xs text-slate-500 font-medium mb-1">Điểm Phần II</p>
+                        <p id="part2-score" class="text-lg font-bold text-emerald-600">0 / 4.0</p>
+                        <p id="part2-correct-count" class="text-xs text-slate-500 mt-0.5">0/31 ý đúng</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-50 rounded-2xl">
+                        <p class="text-xs text-slate-500 font-medium mb-1">Câu/ý sai &amp; bỏ sót</p>
+                        <p id="wrong-count" class="text-lg font-bold text-rose-600">0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Cần ôn tập lại</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-50 rounded-2xl">
+                        <p class="text-xs text-slate-500 font-medium mb-1">Thời gian làm</p>
+                        <p id="time-taken" class="text-lg font-bold text-slate-800">00:00</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Tối đa 45:00</p>
+                    </div>
+                </div>
+
+                <!-- Bộ lọc và nút làm lại -->
+                <div class="p-4 sm:px-6 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200">
+                        <button id="filter-all" onclick="filterResults('all')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition-colors">
+                            Tất cả
+                        </button>
+                        <button id="filter-wrong" onclick="filterResults('wrong')" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+                            Chỉ xem câu sai / chưa làm
+                        </button>
+                    </div>
+
+                    <button onclick="restartQuiz()" class="flex items-center gap-2 px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl transition-colors">
+                        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                        Làm lại từ đầu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách chi tiết bài làm -->
+            <div id="result-details-container" class="space-y-5"></div>
+        </section>
+
+    </main>
+
+    <!-- MODAL XÁC NHẬN (Thay thế alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Xác nhận nộp bài</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                    Làm tiếp
+                </button>
+                <button id="modal-confirm-btn" class="px-5 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors">
+                    Nộp bài ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT XỬ LÝ DỮ LIỆU & LOGIC -->
+    <script>
+        // ==========================================
+        // 1. DỮ LIỆU GỐC (CHÍNH XÁC TỪ ĐỀ CƯƠNG)
+        // ==========================================
+        const ORIGINAL_PART1 = [
+            {
+                id: 1,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Tăng trưởng kinh tế?",
+                options: [
+                    "Tăng trưởng tạo điều kiện tăng đầu tư cho nghiên cứu, ứng dụng khoa học, công nghệ và phát triển nguồn nhân lực",
+                    "Tăng trưởng là một chỉ tiêu quan trọng nhưng nếu gây ô nhiễm, bất bình đẳng thì không bảo đảm phát triển bền vững",
+                    "Sự tăng lên về thu nhập hay tổng giá trị hàng hóa và dịch vụ mà nền kinh tế tạo ra trong một thời kì nhất định",
+                    "Phát triển kinh tế nâng cao chất lượng tăng trưởng, cải thiện đời sống và tạo nền tảng phát triển lâu dài"
+                ],
+                correctIndex: 2 // C
+            },
+            {
+                id: 2,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Hội nhập kinh tế quốc tế?",
+                options: [
+                    "Thỏa thuận nhằm xóa bỏ phần lớn rào cản thuế quan và phi thuế quan nhưng mỗi bên vẫn có chính sách thuế riêng với nước ngoài hiệp định",
+                    "Liên kết và hợp tác kinh tế giữa hai quốc gia trên nguyên tắc bình đẳng, cùng có lợi và tôn trọng độc lập chủ quyền",
+                    "Mức hội nhập cao với thị trường chung và sự phối hợp chính sách kinh tế, thậm chí sử dụng chính sách tiền tệ chung",
+                    "Quá trình một quốc gia gắn kết nền kinh tế của mình với các quốc gia khác trên cơ sở chia sẻ lợi ích và tuân thủ các chuẩn mực quốc tế chung"
+                ],
+                correctIndex: 3 // D
+            },
+            {
+                id: 3,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Bảo hiểm?",
+                options: [
+                    "Sự bảo đảm thay thế hoặc bù đắp một phần thu nhập khi người tham gia bị giảm hoặc mất thu nhập do các rủi ro được pháp luật quy định",
+                    "Hoạt động chuyển giao rủi ro, theo đó người tham gia đóng phí để được bồi thường, trợ cấp hoặc chi trả khi xảy ra sự kiện bảo hiểm",
+                    "Rủi ro trong đời sống và sản xuất có thể gây thiệt hại lớn nên cơ chế chia sẻ rủi ro giúp ổn định cuộc sống và kinh doanh",
+                    "Loại bảo hiểm xã hội do Nhà nước tổ chức mà người lao động và người sử dụng lao động thuộc diện luật định phải tham gia"
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 4,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về An sinh xã hội?",
+                options: [
+                    "Nhóm chính sách nâng cao cơ hội việc làm, thu nhập tối thiểu và giảm nghèo cho người dân, nhất là nhóm dễ tổn thương",
+                    "Hệ thống chính sách và chương trình của Nhà nước cùng các lực lượng xã hội nhằm phòng ngừa, giảm thiểu và khắc phục rủi ro, bảo đảm ổn định và công bằng xã hội",
+                    "Chính sách bảo đảm người dân tiếp cận tối thiểu các dịch vụ như giáo dục, y tế, nhà ở, nước sạch và thông tin",
+                    "Nhóm chính sách phòng ngừa, giảm thiểu rủi ro thu nhập do ốm đau, thai sản, tai nạn, thất nghiệp, tuổi già"
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 5,
+                question: "Xét trường hợp: hỗ trợ người bị giảm thu nhập, gặp rủi ro hoặc hoàn cảnh khó khăn. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Trợ giúp xã hội.",
+                    "Nội dung này chủ yếu thể hiện Bảo đảm y tế.",
+                    "Nội dung này chủ yếu thể hiện An sinh xã hội.",
+                    "Nội dung này chủ yếu thể hiện Bảo đảm giáo dục."
+                ],
+                correctIndex: 0 // A
+            },
+            {
+                id: 6,
+                question: "Xét trường hợp: chủ thể mô tả mục tiêu, chiến lược, nguồn lực và hoạt động để triển khai ý tưởng. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Kế hoạch kinh doanh.",
+                    "Nội dung này chủ yếu thể hiện Mục tiêu kinh doanh.",
+                    "Nội dung này chủ yếu thể hiện Ý tưởng kinh doanh.",
+                    "Nội dung này chủ yếu thể hiện Mục tiêu trung hạn."
+                ],
+                correctIndex: 0 // A
+            },
+            {
+                id: 7,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về GDP?",
+                options: [
+                    "Sự thay đổi tỉ trọng giữa các ngành theo hướng phù hợp, thường tăng công nghiệp và dịch vụ, giảm tương đối nông nghiệp",
+                    "Tổng giá trị thị trường của tất cả hàng hóa và dịch vụ cuối cùng được sản xuất trên lãnh thổ một nước trong một thời gian nhất định",
+                    "Quá trình phát triển đáp ứng nhu cầu hiện tại mà không làm tổn hại khả năng đáp ứng nhu cầu của các thế hệ tương lai",
+                    "Tăng trưởng là một chỉ tiêu quan trọng nhưng nếu gây ô nhiễm, bất bình đẳng thì không bảo đảm phát triển bền vững"
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 8,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Tính tất yếu của hội nhập?",
+                options: [
+                    "Các hoạt động dịch vụ quốc tế tạo nguồn thu ngoại tệ như du lịch, vận tải, thông tin liên lạc, xuất khẩu lao động",
+                    "Xu thế khách quan giúp quốc gia mở rộng thị trường, thu hút nguồn lực, thúc đẩy tăng trưởng và nâng cao thu nhập",
+                    "Mức hội nhập cao với thị trường chung và sự phối hợp chính sách kinh tế, thậm chí sử dụng chính sách tiền tệ chung",
+                    "Liên kết và hợp tác kinh tế giữa hai quốc gia trên nguyên tắc bình đẳng, cùng có lợi và tôn trọng độc lập chủ quyền"
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 9,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Bảo hiểm xã hội?",
+                options: [
+                    "Hoạt động chuyển giao rủi ro, theo đó người tham gia đóng phí để được bồi thường, trợ cấp hoặc chi trả khi xảy ra sự kiện bảo hiểm",
+                    "Rủi ro trong đời sống và sản xuất có thể gây thiệt hại lớn nên cơ chế chia sẻ rủi ro giúp ổn định cuộc sống và kinh doanh",
+                    "Sự bảo đảm thay thế hoặc bù đắp một phần thu nhập khi người tham gia bị giảm hoặc mất thu nhập do các rủi ro được pháp luật quy định",
+                    "Loại bảo hiểm xã hội do Nhà nước tổ chức mà người lao động và người sử dụng lao động thuộc diện luật định phải tham gia"
+                ],
+                correctIndex: 2 // C
+            },
+            {
+                id: 10,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Hỗ trợ việc làm, thu nhập và giảm nghèo?",
+                options: [
+                    "Chính sách bảo đảm người dân tiếp cận tối thiểu các dịch vụ như giáo dục, y tế, nhà ở, nước sạch và thông tin",
+                    "Nhóm chính sách phòng ngừa, giảm thiểu rủi ro thu nhập do ốm đau, thai sản, tai nạn, thất nghiệp, tuổi già",
+                    "Xã hội ổn định và có nguồn nhân lực được bảo đảm giúp tạo môi trường cho đầu tư và tăng trưởng bền vững",
+                    "Nhóm chính sách nâng cao cơ hội việc làm, thu nhập tối thiểu và giảm nghèo cho người dân, nhất là nhóm dễ tổn thương"
+                ],
+                correctIndex: 3 // D
+            },
+            {
+                id: 11,
+                question: "Xét trường hợp: tổ chức dịch vụ việc làm, đào tạo nghề và hỗ trợ tạo việc làm. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Đối tượng người cao tuổi, khuyết tật.",
+                    "Nội dung này chủ yếu thể hiện Hỗ trợ việc làm, thu nhập và giảm nghèo.",
+                    "Nội dung này chủ yếu thể hiện Vai trò với người thụ hưởng.",
+                    "Nội dung này chủ yếu thể hiện Vai trò tăng trưởng ổn định."
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 12,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Ý tưởng kinh doanh?",
+                options: [
+                    "Bản trình bày ý tưởng kinh doanh và cách thức thực hiện ý tưởng đó trong một khoảng thời gian nhất định",
+                    "Mục tiêu cần đạt trong khoảng thời gian ngắn, thường gắn với kết quả trước mắt của hoạt động kinh doanh",
+                    "Định hướng về sản phẩm, dịch vụ, khách hàng và cách tạo giá trị, cần bảo đảm tính mới, khả thi và có lợi ích",
+                    "Mức hoạt động tại đó doanh thu vừa đủ bù đắp chi phí và là căn cứ đánh giá tính hợp lí của quyết định"
+                ],
+                correctIndex: 2 // C
+            },
+            {
+                id: 13,
+                question: "Xét trường hợp: bản tóm tắt giúp người đọc có cái nhìn tổng quan về dự án kinh doanh. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Tóm tắt kế hoạch.",
+                    "Nội dung này chủ yếu thể hiện Mục tiêu dài hạn.",
+                    "Nội dung này chủ yếu thể hiện Kế hoạch nhân sự.",
+                    "Nội dung này chủ yếu thể hiện Mục tiêu ngắn hạn."
+                ],
+                correctIndex: 0 // A
+            },
+            {
+                id: 14,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Trách nhiệm kinh tế?",
+                options: [
+                    "Tuân thủ pháp luật về thuế, môi trường, lao động, người tiêu dùng và các quy định liên quan",
+                    "Trách nhiệm xã hội giúp doanh nghiệp tăng lợi thế cạnh tranh và khả năng phát triển lâu dài",
+                    "Thực hiện điều đúng, công bằng, chính đáng và tránh gây hại cho con người, xã hội và môi trường",
+                    "Bảo đảm kinh doanh hiệu quả, tạo việc làm, thu nhập và cung ứng sản phẩm chất lượng, an toàn"
+                ],
+                correctIndex: 3 // D
+            },
+            {
+                id: 15,
+                question: "Xét trường hợp: doanh nghiệp cải tiến sản phẩm, duy trì việc làm và tạo doanh thu bền vững. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Trách nhiệm pháp lí.",
+                    "Nội dung này chủ yếu thể hiện Trách nhiệm kinh tế.",
+                    "Nội dung này chủ yếu thể hiện Trách nhiệm đạo đức.",
+                    "Nội dung này chủ yếu thể hiện Hoạt động cộng đồng."
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 16,
+                question: "Xét trường hợp: tiền lương, tiền công, lợi nhuận kinh doanh và lợi tức tài sản. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Thu nhập chủ động.",
+                    "Nội dung này chủ yếu thể hiện Thu nhập gia đình.",
+                    "Nội dung này chủ yếu thể hiện Thu nhập thụ động.",
+                    "Nội dung này chủ yếu thể hiện Chi tiêu gia đình."
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 17,
+                context: "Để vận hành quán cà phê, anh H xác định ngoài chủ quán có 8 nhân viên; Chủ quán: quản lí 24/7; Tiếp tân: thu tiền và in hoá đơn; Đầu bếp: pha chế và chế biến món ăn. Quán hoạt động từ 6h đến 23h nên chia thành hai ca, mỗi ca 4 người. Khi đông khách có thể huy động gia đình phục vụ.",
+                question: "Thông tin trên đề cập đến yếu tố nào dưới đây khi tiến hành đánh giá các điều kiện thực hiện hoạt động kinh doanh?",
+                options: [
+                    "Thị trường.",
+                    "Khách hàng.",
+                    "Sản phẩm.",
+                    "Nhân sự."
+                ],
+                correctIndex: 3 // D
+            },
+            {
+                id: 18,
+                context: "Cùng thông tin với câu 17 (quán cà phê của anh H với 8 nhân viên chia 2 ca).",
+                question: "Anh H đã thực hiện nội dung nào dưới đây của lập kế hoạch kinh doanh?",
+                options: [
+                    "Xác định chiến lược kinh doanh.",
+                    "Phân tích các điều kiện kinh doanh.",
+                    "Xác định mục tiêu kinh doanh.",
+                    "Đánh giá các yếu tố rủi ro gặp phải."
+                ],
+                correctIndex: 1 // B
+            },
+            {
+                id: 19,
+                context: "Nhận thấy quê hương mình rất phong phú về các loại thảo mộc và nhu cầu thị trường về dòng sản phẩm này ngày càng tăng lên, anh H đã xây dựng kế hoạch kinh doanh mĩ phẩm chiết xuất từ thiên nhiên. Sau khi đánh giá những thuận lợi và khó khăn, anh H nhận thấy kế hoạch của mình có khả thi.",
+                question: "Anh H đã biết xác định ý tưởng kinh doanh thông qua việc làm nào dưới đây?",
+                options: [
+                    "Kinh doanh mĩ phẩm từ thiên nhiên.",
+                    "Nhận thấy nhu cầu cao về thảo mộc.",
+                    "Đạt hiệu quả cao trong kinh doanh.",
+                    "Đánh giá tiềm năng về khách hàng."
+                ],
+                correctIndex: 0 // A
+            },
+            {
+                id: 20,
+                context: "Cùng thông tin với câu 19 (kế hoạch kinh doanh mĩ phẩm chiết xuất từ thiên nhiên của anh H).",
+                question: "Khi đánh giá những thuận lợi và khó khăn khi tiến hành kinh doanh, anh H đã thực hiện bước nào dưới đây của việc lập kế hoạch kinh doanh?",
+                options: [
+                    "Xác định ý tưởng kinh doanh.",
+                    "Xác định mục tiêu kinh doanh.",
+                    "Phân tích điều kiện thực hiện kinh doanh.",
+                    "Phân tích những rủi ro và biện pháp xử lí."
+                ],
+                correctIndex: 2 // C
+            },
+            {
+                id: 21,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Kế hoạch kinh doanh?",
+                options: [
+                    "Mục tiêu cần đạt trong khoảng thời gian ngắn, thường gắn với kết quả trước mắt của hoạt động kinh doanh",
+                    "Mức hoạt động tại đó doanh thu vừa đủ bù đắp chi phí và là căn cứ đánh giá tính hợp lí của quyết định",
+                    "Phần giới thiệu ngắn gọn các thông tin quan trọng nhất về ý tưởng, mục tiêu và hoạt động kinh doanh",
+                    "Bản trình bày ý tưởng kinh doanh và cách thức thực hiện ý tưởng đó trong một khoảng thời gian nhất định"
+                ],
+                correctIndex: 3 // D
+            },
+            {
+                id: 22,
+                question: "Phát biểu nào sau đây mô tả đúng nhất về Trách nhiệm xã hội của doanh nghiệp?",
+                options: [
+                    "Toàn bộ trách nhiệm bắt buộc và tự nguyện mà doanh nghiệp thực hiện để tạo ảnh hưởng tích cực cho xã hội, cộng đồng và phát triển bền vững",
+                    "Người điều hành phải tuân thủ pháp luật, bảo đảm quyền lợi lao động, chất lượng sản phẩm và xây dựng chính sách trách nhiệm xã hội",
+                    "Trách nhiệm xã hội hỗ trợ giải quyết thách thức cộng đồng, bảo vệ môi trường và thúc đẩy phát triển bền vững",
+                    "Trách nhiệm xã hội nâng chất lượng thương hiệu, tạo niềm tin, tăng cạnh tranh và hỗ trợ phát triển lâu dài"
+                ],
+                correctIndex: 0 // A
+            },
+            {
+                id: 23,
+                question: "Xét trường hợp: gia đình theo dõi nguồn thu, phân loại chi và thực hiện ngân sách hằng tháng. Nhận định nào phù hợp nhất với nội dung của bài học?",
+                options: [
+                    "Nội dung này chủ yếu thể hiện Tỉ lệ phân chia thu - chi.",
+                    "Nội dung này chủ yếu thể hiện Mục tiêu tài chính dài hạn.",
+                    "Nội dung này chủ yếu thể hiện Mục tiêu tài chính ngắn hạn.",
+                    "Nội dung này chủ yếu thể hiện Quản lí thu, chi gia đình."
+                ],
+                correctIndex: 3 // D
+            },
+            {
+                id: 24,
+                question: "Trong tình huống doanh nghiệp vừa kinh doanh hiệu quả vừa quan tâm người lao động, môi trường và cộng đồng, nếu cần lựa chọn cách phân tích hoặc xử lí phù hợp với kiến thức của bài, phương án nào hợp lí nhất?",
+                options: [
+                    "Cần vận dụng Trách nhiệm xã hội của doanh nghiệp vì toàn bộ trách nhiệm bắt buộc và tự nguyện mà doanh nghiệp thực hiện để tạo ảnh hưởng tích cực cho xã hội, cộng đồng và...",
+                    "Cần vận dụng Thiếu trách nhiệm với môi trường vì hành vi gây ô nhiễm, xả thải không xử lí hoặc né tránh nghĩa vụ khắc phục.",
+                    "Cần vận dụng Thiếu trách nhiệm với khách hàng vì hành vi cung cấp sản phẩm kém chất lượng, thông tin sai lệch hoặc không bảo đảm an toàn.",
+                    "Cần vận dụng Thiếu trách nhiệm với lao động vì hành vi không bảo đảm an toàn, không đóng bảo hiểm hoặc xâm phạm quyền lợi hợp pháp của người lao động."
+                ],
+                correctIndex: 0 // A
+            }
+        ];
+
+        const ORIGINAL_PART2 = [
+            {
+                id: 1,
+                context: "GDP thực tế của một quốc gia tăng so với năm trước. Nhóm học sinh xác định vấn đề kinh tế chính và thống nhất rằng tăng trưởng kinh tế được hiểu là sự tăng lên về thu nhập hay tổng giá trị hàng hóa và dịch vụ mà nền kinh tế tạo ra trong một thời kì nhất định.",
+                statements: [
+                    { key: "a", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng GNI và không liên quan đến Tăng trưởng kinh tế.", answer: false },
+                    { key: "b", text: "Tăng trưởng kinh tế được hiểu là sự tăng lên về thu nhập hay tổng giá trị hàng hóa và dịch vụ mà nền kinh tế tạo ra trong một thời kì nhất định.", answer: true },
+                    { key: "c", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Tăng trưởng kinh tế.", answer: true },
+                    { key: "d", text: "Tăng trưởng kinh tế thực chất là tổng thu nhập quốc dân phản ánh thu nhập do công dân một nước tạo ra trong một thời kì nhất định.", answer: false }
+                ]
+            },
+            {
+                id: 2,
+                context: "Cá nhân đóng phí và được doanh nghiệp bảo hiểm chi trả khi rủi ro thuộc phạm vi bảo hiểm. Các bạn thống nhất rằng bảo hiểm được hiểu là hoạt động chuyển giao rủi ro, theo đó người tham gia đóng phí để được bồi thường, trợ cấp hoặc chi trả khi xảy ra sự kiện bảo hiểm.",
+                statements: [
+                    { key: "a", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng BHXH tự nguyện và không liên quan đến Bảo hiểm.", answer: false },
+                    { key: "b", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Bảo hiểm.", answer: true },
+                    { key: "c", text: "Bảo hiểm thực chất là loại bảo hiểm xã hội do Nhà nước tổ chức để công dân tự nguyện tham gia và lựa chọn mức đóng phù hợp.", answer: false },
+                    { key: "d", text: "Bảo hiểm được hiểu là hoạt động chuyển giao rủi ro, theo đó người tham gia đóng phí để được bồi thường, trợ cấp hoặc chi trả khi xảy ra sự kiện bảo hiểm.", answer: true }
+                ]
+            },
+            {
+                id: 3,
+                context: "Trong giờ học về Kế hoạch kinh doanh, giáo viên nêu tình huống: Chủ thể mô tả mục tiêu, chiến lược, nguồn lực và hoạt động để triển khai ý tưởng. Các bạn thống nhất rằng kế hoạch kinh doanh được hiểu là bản trình bày ý tưởng kinh doanh và cách thức thực hiện ý tưởng đó trong một khoảng thời gian nhất định.",
+                statements: [
+                    { key: "a", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Kế hoạch kinh doanh.", answer: true },
+                    { key: "b", text: "Kế hoạch kinh doanh được hiểu là bản trình bày ý tưởng kinh doanh và cách thức thực hiện ý tưởng đó trong một thời gian nhất định.", answer: true },
+                    { key: "c", text: "Kế hoạch kinh doanh thực chất là kết quả cụ thể chủ thể muốn đạt trong thời gian xác định và là căn cứ đánh giá hoạt động.", answer: false },
+                    { key: "d", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng Mục tiêu kinh doanh và không liên quan đến Kế hoạch kinh doanh.", answer: false }
+                ]
+            },
+            {
+                id: 4,
+                context: "Gia đình theo dõi nguồn thu, phân loại chi và thực hiện ngân sách hằng tháng. Các bạn thống nhất rằng quản lí thu, chi gia đình được hiểu là việc quản lí các khoản thu nhập và chi tiêu để đáp ứng nhu cầu của các thành viên phù hợp với thu nhập và mục tiêu tài chính.",
+                statements: [
+                    { key: "a", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Quản lí thu, chi gia đình.", answer: true },
+                    { key: "b", text: "Quản lí thu, chi gia đình được hiểu là việc quản lí các khoản thu nhập và chi tiêu để đáp ứng nhu cầu của các thành viên phù hợp với thu nhập và mục tiêu tài chính.", answer: true },
+                    { key: "c", text: "Quản lí thu, chi gia đình thực chất là khoản thu không cần sử dụng sức lao động thường xuyên để duy trì như lợi tức, cho thuê hoặc quyền sở hữu trí tuệ.", answer: false },
+                    { key: "d", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng Thu nhập thụ động và không liên quan đến Quản lí thu, chi gia đình.", answer: false }
+                ]
+            },
+            {
+                id: 5,
+                context: "So sánh quy mô sản lượng tạo ra trong phạm vi lãnh thổ. Qua thảo luận, các bạn khẳng định rằng GDP được hiểu là tổng giá trị thị trường của tất cả hàng hóa và dịch vụ cuối cùng được sản xuất trên lãnh thổ một nước trong một thời gian nhất định.",
+                statements: [
+                    { key: "a", text: "GDP được hiểu là tổng giá trị thị trường của tất cả hàng hóa và dịch vụ cuối cùng được sản xuất trên lãnh thổ một nước trong một thời gian nhất định.", answer: true },
+                    { key: "b", text: "Trường hợp nêu trên có thể được dùng để minh họa cho GDP.", answer: true },
+                    { key: "c", text: "GDP thực chất là GNI bình quân đầu người, được xác định bằng GNI chia cho dân số trung bình tương ứng.", answer: false },
+                    { key: "d", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng GNI/người và không liên quan đến GDP.", answer: false }
+                ]
+            },
+            {
+                id: 6,
+                context: "Người lao động được hưởng chế độ khi ốm đau, thai sản, tai nạn lao động hoặc nghỉ hưu. Qua thảo luận, các bạn khẳng định rằng bảo hiểm xã hội được hiểu là sự bảo đảm thay thế hoặc bù đắp một phần thu nhập khi người tham gia bị giảm hoặc mất thu nhập do các rủi ro được pháp luật quy định.",
+                statements: [
+                    { key: "a", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng Bảo hiểm y tế và không liên quan đến Bảo hiểm xã hội.", answer: false },
+                    { key: "b", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Bảo hiểm xã hội.", answer: true },
+                    { key: "c", text: "Bảo hiểm xã hội được hiểu là sự bảo đảm thay thế hoặc bù đắp một phần thu nhập khi người tham gia bị giảm hoặc mất thu nhập do các rủi ro được pháp luật quy định.", answer: true },
+                    { key: "d", text: "Bảo hiểm xã hội thực chất là loại bảo hiểm chăm sóc sức khỏe cộng đồng do Nhà nước tổ chức nhằm hỗ trợ chi phí khám, chữa bệnh.", answer: false }
+                ]
+            },
+            {
+                id: 7,
+                context: "Bản tóm tắt giúp người đọc có cái nhìn tổng quan về dự án kinh doanh. Qua thảo luận, các bạn khẳng định rằng tóm tắt kế hoạch được hiểu là phần giới thiệu ngắn gọn các thông tin quan trọng nhất về ý tưởng, mục tiêu và hoạt động kinh doanh.",
+                statements: [
+                    { key: "a", text: "Tóm tắt kế hoạch được hiểu là phần giới thiệu ngắn gọn các thông tin quan trọng nhất về ý tưởng, mục tiêu và hoạt động kinh doanh.", answer: true },
+                    { key: "b", text: "Tóm tắt kế hoạch thực chất là mục tiêu cần đạt trong khoảng thời gian ngắn, thường gắn với kết quả trước mắt của hoạt động kinh doanh.", answer: false },
+                    { key: "c", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng Mục tiêu ngắn hạn và không liên quan đến Tóm tắt kế hoạch.", answer: false },
+                    { key: "d", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Tóm tắt kế hoạch.", answer: true }
+                ]
+            },
+            {
+                id: 8,
+                context: "Tiền lương, tiền công, lợi nhuận kinh doanh và lợi tức tài sản. Qua thảo luận, các bạn khẳng định rằng thu nhập gia đình được hiểu là các khoản tiền hoặc lợi ích kinh tế do các thành viên tạo ra từ lao động, kinh doanh hoặc tài sản. (Chỉ có 3 ý a, b, c)",
+                statements: [
+                    { key: "a", text: "Trường hợp nêu trên có thể được dùng để minh họa cho Thu nhập gia đình.", answer: true },
+                    { key: "b", text: "Thu nhập gia đình thực chất là các khoản chi nhằm đáp ứng nhu cầu vật chất và tinh thần của các thành viên.", answer: false },
+                    { key: "c", text: "Trường hợp nêu trên chỉ có thể được giải thích bằng Chi tiêu gia đình và không liên quan đến Thu nhập gia đình.", answer: false }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. BIẾN TRẠNG THÁI (STATE)
+        // ==========================================
+        const TOTAL_TIME_SECONDS = 45 * 60; // 45 phút
+        let currentPart1 = [];
+        let currentPart2 = [];
+        let userAnswersP1 = {}; // { questionId: selectedOptionText }
+        let userAnswersP2 = {}; // { questionId: { a: true/false, b: true/false, ... } }
+        let timeLeft = TOTAL_TIME_SECONDS;
+        let timerInterval = null;
+        let isShuffled = false;
+        let isSubmitted = false;
+        let currentFilter = 'all';
+
+        const LETTERS = ['A', 'B', 'C', 'D'];
+
+        // Khởi tạo icon Lucide khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initOriginalData();
+        });
+
+        // Sao chép dữ liệu gốc sâu (deep copy)
+        function initOriginalData() {
+            currentPart1 = ORIGINAL_PART1.map(q => ({
+                ...q,
+                displayOptions: q.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === q.correctIndex
+                }))
+            }));
+            currentPart2 = JSON.parse(JSON.stringify(ORIGINAL_PART2));
+            isShuffled = false;
+            document.getElementById('order-badge').classList.add('hidden');
+        }
+
+        // Thuật toán xáo trộn Fisher-Yates
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ==========================================
+        // 3. ĐIỀU KHIỂN MÀN HÌNH & ĐỒNG HỒ
+        // ==========================================
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            isSubmitted = false;
+            userAnswersP1 = {};
+            userAnswersP2 = {};
+            timeLeft = TOTAL_TIME_SECONDS;
+
+            renderQuiz();
+            updateProgress();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz(true); // Tự động nộp bài khi hết giờ
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('timer-display').textContent = display;
+
+            const container = document.getElementById('timer-container');
+            if (timeLeft <= 300) { // Dưới 5 phút đổi sang màu đỏ cảnh báo
+                container.className = "flex items-center gap-2 bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-bold text-lg border border-rose-200 animate-pulse";
+            } else {
+                container.className = "flex items-center gap-2 bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl font-bold text-lg border border-indigo-100";
+            }
+        }
+
+        // Xáo trộn câu hỏi và đáp án
+        function shuffleQuiz() {
+            if (isSubmitted) return;
+            currentPart1 = shuffleArray(currentPart1).map(q => ({
+                ...q,
+                displayOptions: shuffleArray(q.displayOptions)
+            }));
+            currentPart2 = shuffleArray(currentPart2);
+            isShuffled = true;
+            document.getElementById('order-badge').classList.remove('hidden');
+            renderQuiz();
+            lucide.createIcons();
+        }
+
+        // Đưa về thứ tự gốc ban đầu (giữ nguyên các đáp án người dùng đã chọn)
+        function resetOrderQuiz() {
+            if (isSubmitted) return;
+            initOriginalData();
+            renderQuiz();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. HIỂN THỊ CÂU HỎI
+        // ==========================================
+        function renderQuiz() {
+            // Render Phần I
+            const p1Container = document.getElementById('part1-container');
+            p1Container.innerHTML = '';
+
+            currentPart1.forEach((q, qIdx) => {
+                const selectedText = userAnswersP1[q.id];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 hover:border-indigo-200 transition-colors";
+
+                let contextHtml = '';
+                if (q.context) {
+                    contextHtml = `<div class="mb-3 p-3.5 bg-slate-50 border-l-4 border-indigo-400 rounded-r-xl text-sm text-slate-600 italic">${q.context}</div>`;
+                }
+
+                let optionsHtml = q.displayOptions.map((opt, optIdx) => {
+                    const isChecked = selectedText === opt.text;
+                    const escapedText = opt.text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                    return `
+                        <label class="option-card flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer select-none ${
+                            isChecked
+                                ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500 text-indigo-950'
+                                : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                        }" onclick="selectPart1(${q.id}, '${escapedText}')">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 mt-0.5 ${
+                                isChecked
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'bg-slate-100 text-slate-600'
+                            }">${LETTERS[optIdx]}</span>
+                            <span class="text-sm sm:text-base leading-relaxed">${opt.text}</span>
+                        </label>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg leading-snug">
+                            <span class="text-indigo-600 mr-1">Câu ${qIdx + 1}:</span>
+                            ${q.question}
+                        </h3>
+                    </div>
+                    ${contextHtml}
+                    <div class="grid grid-cols-1 gap-2.5 mt-4">
+                        ${optionsHtml}
+                    </div>
+                `;
+                p1Container.appendChild(card);
+            });
+
+            // Render Phần II
+            const p2Container = document.getElementById('part2-container');
+            p2Container.innerHTML = '';
+
+            currentPart2.forEach((q, qIdx) => {
+                const userAnsObj = userAnswersP2[q.id] || {};
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200";
+
+                let statementsHtml = q.statements.map(st => {
+                    const val = userAnsObj[st.key]; // true | false | undefined
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-100 bg-slate-50/70">
+                            <div class="text-sm sm:text-base text-slate-700 leading-relaxed flex-1">
+                                <span class="font-bold text-emerald-700 mr-1">${st.key})</span>
+                                ${st.text}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                <button type="button" onclick="selectPart2(${q.id}, '${st.key}', true)"
+                                    class="px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
+                                        val === true
+                                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                                            : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50 hover:border-emerald-300'
+                                    }">
+                                    Đúng
+                                </button>
+                                <button type="button" onclick="selectPart2(${q.id}, '${st.key}', false)"
+                                    class="px-4 py-2 rounded-xl text-sm font-bold border transition-all ${
+                                        val === false
+                                            ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                                            : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50 hover:border-rose-300'
+                                    }">
+                                    Sai
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg mb-2">
+                            <span class="text-emerald-600 mr-1">Câu ${qIdx + 1} (Đúng/Sai):</span>
+                        </h3>
+                        <div class="p-3.5 bg-emerald-50/50 border-l-4 border-emerald-500 rounded-r-xl text-sm sm:text-base text-slate-700 leading-relaxed">
+                            ${q.context}
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        ${statementsHtml}
+                    </div>
+                `;
+                p2Container.appendChild(card);
+            });
+        }
+
+        // Xử lý chọn đáp án Phần I
+        function selectPart1(qId, optionText) {
+            // Giải mã lại HTML entities nếu có
+            const txtArea = document.createElement('textarea');
+            txtArea.innerHTML = optionText;
+            userAnswersP1[qId] = txtArea.value;
+            renderQuiz();
+            updateProgress();
+        }
+
+        // Xử lý chọn đáp án Phần II
+        function selectPart2(qId, key, value) {
+            if (!userAnswersP2[qId]) userAnswersP2[qId] = {};
+            userAnswersP2[qId][key] = value;
+            renderQuiz();
+            updateProgress();
+        }
+
+        // Cập nhật thanh tiến độ
+        function updateProgress() {
+            const p1Done = Object.keys(userAnswersP1).length;
+            let p2Done = 0;
+            ORIGINAL_PART2.forEach(q => {
+                const ans = userAnswersP2[q.id];
+                if (ans && Object.keys(ans).length === q.statements.length) {
+                    p2Done++;
+                }
+            });
+            const totalDone = p1Done + p2Done;
+            document.getElementById('progress-count').textContent = totalDone;
+            document.getElementById('progress-bar').style.width = `${(totalDone / 32) * 100}%`;
+        }
+
+        // ==========================================
+        // 5. XÁC NHẬN & CHẤM ĐIỂM
+        // ==========================================
+        function confirmSubmit() {
+            const p1Done = Object.keys(userAnswersP1).length;
+            let p2Done = 0;
+            ORIGINAL_PART2.forEach(q => {
+                const ans = userAnswersP2[q.id];
+                if (ans && Object.keys(ans).length === q.statements.length) {
+                    p2Done++;
+                }
+            });
+            const totalDone = p1Done + p2Done;
+
+            if (totalDone < 32) {
+                showModal(
+                    "Chưa hoàn thành tất cả câu hỏi",
+                    `Bạn đã làm hoàn chỉnh <strong>${totalDone}/32</strong> câu (Phần I: ${p1Done}/24, Phần II: ${p2Done}/8). Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`,
+                    () => {
+                        closeModal();
+                        submitQuiz(false);
+                    }
+                );
+            } else {
+                submitQuiz(false);
+            }
+        }
+
+        function submitQuiz(autoSubmitted = false) {
+            clearInterval(timerInterval);
+            isSubmitted = true;
+
+            const timeSpent = TOTAL_TIME_SECONDS - timeLeft;
+            const mins = Math.floor(timeSpent / 60);
+            const secs = timeSpent % 60;
+            document.getElementById('time-taken').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // Chấm Phần I (0.25đ / câu, tối đa 6.0đ)
+            let p1Correct = 0;
+            currentPart1.forEach(q => {
+                const correctOpt = q.options[q.correctIndex];
+                if (userAnswersP1[q.id] === correctOpt) {
+                    p1Correct++;
+                }
+            });
+            const p1Score = p1Correct * 0.25;
+
+            // Chấm Phần II (tối đa 0.5đ / câu, tổng 4.0đ)
+            let p2Score = 0;
+            let p2CorrectStatements = 0;
+            let totalP2Statements = 0;
+
+            currentPart2.forEach(q => {
+                const ansObj = userAnswersP2[q.id] || {};
+                let correctInQuestion = 0;
+                totalP2Statements += q.statements.length;
+
+                q.statements.forEach(st => {
+                    if (ansObj[st.key] === st.answer) {
+                        correctInQuestion++;
+                        p2CorrectStatements++;
+                    }
+                });
+
+                if (q.statements.length === 4) {
+                    if (correctInQuestion === 1) p2Score += 0.05;
+                    else if (correctInQuestion === 2) p2Score += 0.15;
+                    else if (correctInQuestion === 3) p2Score += 0.25;
+                    else if (correctInQuestion === 4) p2Score += 0.5;
+                } else if (q.statements.length === 3) { // Riêng câu 8 có 3 ý
+                    if (correctInQuestion === 1) p2Score += 0.1;
+                    else if (correctInQuestion === 2) p2Score += 0.25;
+                    else if (correctInQuestion === 3) p2Score += 0.5;
+                }
+            });
+
+            const totalScore = p1Score + p2Score;
+            const totalWrongItems = (24 - p1Correct) + (totalP2Statements - p2CorrectStatements);
+
+            // Hiển thị thông số điểm
+            document.getElementById('final-score').textContent = totalScore.toFixed(2);
+            document.getElementById('part1-score').textContent = `${p1Score.toFixed(2)} / 6.0`;
+            document.getElementById('part1-correct-count').textContent = `${p1Correct}/24 câu đúng`;
+            document.getElementById('part2-score').textContent = `${p2Score.toFixed(2)} / 4.0`;
+            document.getElementById('part2-correct-count').textContent = `${p2CorrectStatements}/${totalP2Statements} ý đúng`;
+            document.getElementById('wrong-count').textContent = totalWrongItems;
+
+            const msgEl = document.getElementById('score-message');
+            if (autoSubmitted) {
+                msgEl.textContent = "Đã hết thời gian 45 phút! Hệ thống đã tự động nộp bài.";
+            } else if (totalScore >= 9) {
+                msgEl.textContent = "Xuất sắc! Bạn đã nắm rất vững kiến thức GD KT&PL 12.";
+            } else if (totalScore >= 8) {
+                msgEl.textContent = "Giỏi! Chỉ còn vài câu nhỏ nữa thôi là đạt điểm tuyệt đối.";
+            } else if (totalScore >= 6.5) {
+                msgEl.textContent = "Khá! Hãy lọc xem lại những câu sai để ôn tập kỹ hơn nhé.";
+            } else {
+                msgEl.textContent = "Cần cố gắng thêm! Bạn hãy xem lại các câu sai và làm lại đề nhé.";
+            }
+
+            // Chuyển màn hình
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            filterResults('all');
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Lọc và hiển thị chi tiết kết quả
+        function filterResults(mode) {
+            currentFilter = mode;
+            const btnAll = document.getElementById('filter-all');
+            const btnWrong = document.getElementById('filter-wrong');
+
+            if (mode === 'all') {
+                btnAll.className = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition-colors";
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors";
+            } else {
+                btnWrong.className = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-rose-600 text-white transition-colors";
+                btnAll.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors";
+            }
+
+            const container = document.getElementById('result-details-container');
+            container.innerHTML = '';
+
+            let hasVisibleItem = false;
+
+            // Chi tiết Phần I
+            currentPart1.forEach((q, idx) => {
+                const userAns = userAnswersP1[q.id];
+                const correctAns = q.options[q.correctIndex];
+                const isCorrect = userAns === correctAns;
+
+                if (mode === 'wrong' && isCorrect) return;
+                hasVisibleItem = true;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 sm:p-6 border shadow-sm ${isCorrect ? 'border-emerald-200' : 'border-rose-200'}`;
+
+                const optionsHtml = q.displayOptions.map((opt, optIdx) => {
+                    const isUserPick = userAns === opt.text;
+                    const isTrueAns = opt.text === correctAns;
+                    let cls = "border-slate-100 bg-slate-50/50 text-slate-600";
+                    let badge = "";
+
+                    if (isTrueAns) {
+                        cls = "border-emerald-400 bg-emerald-50 text-emerald-900 font-medium";
+                        badge = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Đáp án đúng</span>`;
+                    }
+                    if (isUserPick && !isTrueAns) {
+                        cls = "border-rose-400 bg-rose-50 text-rose-900";
+                        badge = `<span class="ml-auto text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md shrink-0">Bạn chọn sai</span>`;
+                    }
+                    if (isUserPick && isTrueAns) {
+                        badge = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Bạn chọn đúng</span>`;
+                    }
+
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl border text-sm ${cls}">
+                            <div class="flex items-start gap-2.5 flex-1">
+                                <span class="font-bold">${LETTERS[optIdx]}.</span>
+                                <span>${opt.text}</span>
+                            </div>
+                            ${badge}
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            Phần I • Câu ${idx + 1} ${isCorrect ? '(+0.25đ)' : (userAns ? '(Sai)' : '(Chưa làm)')}
+                        </span>
+                    </div>
+                    <h4 class="font-bold text-slate-800 mb-3">${q.question}</h4>
+                    <div class="space-y-2">${optionsHtml}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Chi tiết Phần II
+            currentPart2.forEach((q, idx) => {
+                const ansObj = userAnswersP2[q.id] || {};
+                const allCorrect = q.statements.every(st => ansObj[st.key] === st.answer);
+
+                if (mode === 'wrong' && allCorrect) return;
+                hasVisibleItem = true;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 sm:p-6 border shadow-sm ${allCorrect ? 'border-emerald-200' : 'border-rose-200'}`;
+
+                const rowsHtml = q.statements.map(st => {
+                    const userVal = ansObj[st.key];
+                    const isStCorrect = userVal === st.answer;
+                    const userText = userVal === undefined ? 'Chưa chọn' : (userVal ? 'Đúng' : 'Sai');
+                    const trueText = st.answer ? 'Đúng' : 'Sai';
+
+                    return `
+                        <div class="p-3.5 rounded-xl border text-sm ${isStCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
+                            <p class="text-slate-800 mb-2"><strong class="mr-1">${st.key})</strong> ${st.text}</p>
+                            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                                <span class="px-2.5 py-1 rounded-md ${isStCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                    Bạn chọn: ${userText}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700">
+                                    Đáp án đúng: <strong class="${st.answer ? 'text-emerald-700' : 'text-rose-700'}">${trueText}</strong>
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg ${allCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            Phần II • Câu ${idx + 1} (Đúng/Sai)
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-600 italic mb-3">${q.context}</p>
+                    <div class="space-y-2.5">${rowsHtml}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (!hasVisibleItem) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <i data-lucide="award" class="w-12 h-12 text-emerald-500 mx-auto mb-3"></i>
+                        <h3 class="text-lg font-bold text-slate-800">Không có câu sai nào!</h3>
+                        <p class="text-slate-500 text-sm mt-1">Chúc mừng bạn đã trả lời đúng toàn bộ câu hỏi.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function restartQuiz() {
+            initOriginalData();
+            startQuiz();
+        }
+
+        // Modal helper
+        function showModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').innerHTML = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
